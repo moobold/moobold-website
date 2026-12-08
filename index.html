@@ -2228,7 +2228,7 @@ function enquiryText() {
 
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
-const 'pk_live_b3d0114a088da5283a66ce8436cba4e9831a66fb' = "pk_live_b3d0114a088da5283a66ce8436cba4e9831a66fb"; // TODO: confirm this matches your Paystack dashboard public key exactly
+const 'pk_live_b3d0114a088da5283a66ce8436cba4e9831a66fb' = "pk_live_b3d0114a088da5283a66ce8436cba4e9031a66fb"; // TODO: confirm this matches your Paystack dashboard public key exactly
 const PLANS = {
   // TODO: Starter and Pro need new Paystack plan codes (old: Starter PLN_n6nww9gmu75h6n5 at GHS 200/yr, Pro PLN_e1pwpaipr8y96ce at GHS 350/yr)
   Starter: { code: "PLN_REPLACE_WITH_NEW_YEARLY_250_GHS_PLAN" },
@@ -2513,8 +2513,7 @@ function launchProjectPayment() {
   var balance = Math.round((proj.budget - proj.deposit) * 100) / 100;
   var phoneIntl = '233' + proj.phone.slice(1);
   var handler = PaystackPop.setup({
-    key: 
-'pk_live_b3d0114a088da5283a66ce8436cba4e9831a66fb',
+    key: 'pk_live_b3d0114a088da5283a66ce8436cba4e9831a66fb',
     channels: ['mobile_money', 'card', 'bank', 'bank_transfer'],
     email: proj.email,
     currency: 'GHS',
@@ -2569,12 +2568,21 @@ function launchPaystack(plan, email, phone) {
   var statusEl = document.getElementById(selectedPlan.status || 'dist-payment-status');
   statusEl.textContent = '';
 
-  var handler = PaystackPop.setup({
+  if (typeof PaystackPop === 'undefined') {
+    statusEl.textContent = 'The payment window could not load. Please check your internet connection and try again, or message us on WhatsApp.';
+    return;
+  }
+  // Until a real Paystack plan code is set, take a one-time payment of the same amount so checkout still works.
+  var realCode = selectedPlan.code && selectedPlan.code.indexOf('REPLACE') === -1;
+  var payAmount = selectedPlan.amount || (currentPlan && currentPlan.amount) || 0;
+  var handler;
+  try {
+  handler = PaystackPop.setup({
     key: 'pk_live_b3d0114a088da5283a66ce8436cba4e9831a66fb',
     channels: ['mobile_money', 'card', 'bank', 'bank_transfer'],
     email: email,
     currency: 'GHS',
-    ...(selectedPlan.code ? { plan: selectedPlan.code } : { amount: Math.round(selectedPlan.amount * 100) }),
+    ...(realCode ? { plan: selectedPlan.code } : { amount: Math.round(payAmount * 100) }),
     metadata: {
       phone: phone,
       custom_fields: [
@@ -2609,8 +2617,10 @@ function launchPaystack(plan, email, phone) {
       statusEl.textContent = 'Payment window closed. No charge was made.';
     }
   });
-
   handler.openIframe();
+  } catch (err) {
+    statusEl.textContent = 'Sorry, the payment window could not open. Please try again or message us on WhatsApp.';
+  }
 }
 
 // ---------------- WhatsApp quick message ----------------
