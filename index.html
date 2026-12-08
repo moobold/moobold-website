@@ -2506,7 +2506,7 @@ function launchProjectPayment() {
   var balance = Math.round((proj.budget - proj.deposit) * 100) / 100;
   var phoneIntl = '233' + proj.phone.slice(1);
   var handler = PaystackPop.setup({
-    key: PAYSTACK_PUBLIC_KEY,
+    key: 'pk_live_b3d0114a088da5283a66ce8436cba4e9831a66fb',
     channels: ['mobile_money', 'card', 'bank', 'bank_transfer'],
     email: proj.email,
     currency: 'GHS',
