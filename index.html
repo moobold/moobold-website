@@ -1388,6 +1388,17 @@ html body #production .video-card .vtitle{font-size:22px;}
 html body #production .video-card .vdesc{margin-top:14px;max-width:none!important;width:100%;text-align:left;}
 html body #production .video-card .video-info{max-width:none;}
 html body #production .video-card .vdesc p{font-size:15px;line-height:1.65;color:var(--muted);margin:0 0 10px;}
+html body header.hero .hero-hint.hh-off{opacity:0!important;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s;}
+.hero-cta{position:absolute;left:0;right:0;bottom:calc(clamp(78px,12vh,104px) + 66px);z-index:4;display:flex;justify-content:center;gap:14px;opacity:0;animation:hcIn .9s ease both 5.2s;}
+.hero-cta .hc-btn{font-family:'Space Grotesk','Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:15px;letter-spacing:.01em;text-decoration:none;padding:15px 30px;border:1px solid rgba(255,255,255,.85);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,color .2s,transform .2s;}
+.hero-cta .hc-primary{background:#fff;color:#000;}
+.hero-cta .hc-primary:hover{background:rgba(255,255,255,.85);transform:translateY(-2px);}
+.hero-cta .hc-ghost{background:rgba(0,0,0,.25);}
+.hero-cta .hc-ghost:hover{background:rgba(255,255,255,.16);transform:translateY(-2px);}
+html body header.hero .hero-cta.hh-off{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s;}
+.hero-hint{bottom:calc(clamp(78px,12vh,104px) + 8px)!important;}
+@media(max-width:600px){.hero-cta{bottom:calc(112px + 52px);gap:10px;padding:0 16px;}.hero-cta .hc-btn{font-size:13.5px;padding:13px 18px;}}
+html:root:root:root:root body header.hero .hero-cta .hc-btn{font-family:'Inter','Inter Display','Helvetica Neue',Arial,sans-serif!important;font-weight:700!important;}
 </style>
 <script>try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('intro-on');}}catch(e){}</script>
 </head>
@@ -1426,6 +1437,7 @@ html body #production .video-card .vdesc p{font-size:15px;line-height:1.65;color
   </div>
   
   <a class="hero-scroll" href="#about" aria-label="Scroll down"><span></span></a>
+  <div class="hero-cta"><a class="hc-btn hc-primary" href="#pay-starter" onclick="if(window.openSubscribeModal){event.preventDefault();openSubscribeModal('Starter',250);}">Start distribution</a><a class="hc-btn hc-ghost" href="#production">Watch our work</a></div>
   <div class="hero-hint">Scroll down to explore Moobold®</div>
 </header>
 
@@ -3404,28 +3416,17 @@ function chk(){t=false;var past=h.getBoundingClientRect().bottom<70;r.classList.
 function on(){if(!t){t=true;requestAnimationFrame(chk);}}
 addEventListener('scroll',on,{passive:true});addEventListener('resize',on);chk();})();</script>
 <script>
-// "Scroll down" hint dissolves into the Moobold® wordmark as the two meet while scrolling
+// "Scroll down" hint stays on the hero until the visitor starts scrolling, then fades away
 (function(){
-  var hint=document.querySelector('.hero-hint'),wm=document.querySelector('nav .wordmark .wm-text');
-  if(!hint||!wm)return;
-  var tick=false,freed=false;
+  var hint=document.querySelector('.hero-hint');if(!hint)return;
+  var tick=false;
   function upd(){
     tick=false;
     var y=window.scrollY||document.documentElement.scrollTop||0;
-    if(y<=0){ if(freed){hint.style.cssText='';freed=false;} return; }
-    if(!freed){freed=true;hint.style.animation='none';hint.style.opacity='1';}
-    hint.style.transform='';hint.style.filter='';
-    var h=hint.getBoundingClientRect(),w=wm.getBoundingClientRect();
-    var d=(h.top+h.height/2)-(w.top+w.height/2);
-    var p=Math.max(0,Math.min(1,(150-d)/130));
-    hint.style.opacity=String(1-p);
-    hint.style.transform='translateY('+(-p*26)+'px) scale('+(1-.45*p)+')';
-    hint.style.filter=p>0?'blur('+(p*5)+'px)':'';
-    hint.style.letterSpacing=(0.22-0.16*p)+'em';
-    hint.style.visibility=p>=1?'hidden':'visible';
+    hint.classList.toggle('hh-off',y>6);var c=document.querySelector('.hero-cta');if(c)c.classList.toggle('hh-off',y>6);
   }
   function on(){if(!tick){tick=true;requestAnimationFrame(upd);}}
-  addEventListener('scroll',on,{passive:true});addEventListener('resize',on);
+  addEventListener('scroll',on,{passive:true});addEventListener('wheel',on,{passive:true});addEventListener('touchmove',on,{passive:true});addEventListener('resize',on);upd();
 })();
 </script>
 <script>

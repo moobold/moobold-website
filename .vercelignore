@@ -1,0 +1,13 @@
+# Never upload secrets or dotfiles
+.env
+.env.*
+*.env
+.git
+.gitignore
+.DS_Store
+.vscode
+.idea
+# Not needed on the live site
+README.md
+node_modules
+*.log
